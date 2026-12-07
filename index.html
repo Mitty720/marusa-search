@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17211f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="丸サSEARCH">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>丸サ SEARCH</title>
+<style>
+:root{color-scheme:dark;--bg:#111917;--panel:#1b2824;--panel2:#24342e;--ink:#f4f4e9;--muted:#aab8ae;--accent:#c9e36b;--line:#35483f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#30463a 0,transparent 40%),var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
+main{max-width:680px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(32px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}.brand{font-weight:900;letter-spacing:.12em;font-size:13px;color:var(--accent)}.beta{font-size:11px;border:1px solid #81934c;color:var(--accent);padding:3px 9px;border-radius:99px}
+h1{font-size:32px;line-height:1.15;margin:0 0 8px;letter-spacing:-.04em} .lead{color:var(--muted);margin:0 0 24px;font-size:14px}
+.card{background:rgba(27,40,36,.94);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 7px}input,textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:#101916;color:var(--ink);padding:13px;font:inherit;outline:none}input:focus,textarea:focus{border-color:var(--accent)}textarea{min-height:94px;resize:vertical}
+.field{margin:12px 0}.btn{border:0;border-radius:13px;padding:13px 16px;font-weight:800;font-size:15px;cursor:pointer}.primary{background:var(--accent);color:#182018;width:100%;margin-top:8px}.secondary{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btnrow .btn{flex:1}
+.small{font-size:12px;color:var(--muted)}.section-title{font-size:15px;font-weight:800;margin:0 0 12px}
+.result{border-radius:14px;padding:15px;background:#101916;border:1px solid var(--line);margin-top:14px}.status{font-size:21px;font-weight:900;margin:0 0 5px}.green{color:var(--accent)}.amber{color:#ffd27b}.red{color:#ff9a8e}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.pill{background:var(--panel2);border:1px solid var(--line);padding:6px 9px;border-radius:8px;font-size:13px}
+a{color:var(--accent);overflow-wrap:anywhere}.rule{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+footer{color:var(--muted);font-size:11px;text-align:center;margin-top:28px}
+</style>
+</head>
+<body><main>
+<header><div class="brand">♪ MARUSA SEARCH</div><div class="beta">BETA 0.1</div></header>
+<h1>この曲、<span style="color:var(--accent)">丸サ</span>？</h1>
+<p class="lead">曲名からコード譜を探し、Just the Two of Us進行をチェックするためのツール。</p>
+
+<section class="card">
+ <p class="section-title">① 曲を検索</p>
+ <div class="field"><label for="song">曲名</label><input id="song" placeholder="例：真夜中のドア"></div>
+ <div class="field"><label for="artist">アーティスト（任意）</label><input id="artist" placeholder="例：松原みき"></div>
+ <button class="btn primary" id="search">コード譜を探す</button>
+ <p class="small">検索ボタンでコード譜の検索結果を開きます。検索結果のコードを下に貼り付けて判定します。コード譜サイトの利用条件や掲載内容は各サイトに従ってください。</p>
+ <div id="searchlinks" class="btnrow"></div>
+</section>
+
+<section class="card">
+ <p class="section-title">② 見つけたコードを貼り付け</p>
+ <label for="chords">コード進行（順番どおり）</label>
+ <textarea id="chords" placeholder="例：Bbmaj7 A7 Dm7 Gm7 C7&#10;スペース・改行・矢印・カンマ区切りに対応"></textarea>
+ <div class="btnrow">
+  <button class="btn secondary" id="sample">お手本を入れる</button>
+  <button class="btn primary" id="judge">丸サ判定</button>
+ </div>
+ <div id="result" aria-live="polite"></div>
+</section>
+
+<section class="card">
+ <p class="section-title">判定ルール</p>
+ <div class="pills"><span class="pill">Ⅳmaj7</span><span class="pill">Ⅲ7</span><span class="pill">Ⅵm7</span><span class="pill">Ⅱm7</span><span class="pill">Ⅴ7</span></div>
+ <p class="small">移調しても同じ音程関係になる5コードの連続を探します。コードの省略形やテンション、代理コード、転回形は誤判定の原因になるため、まずは基本表記を対象にしています。</p>
+ <p class="rule">注意：このβ版は曲名からコード譜を自動取得するものではありません。外部検索とコード貼り付けを組み合わせた試作です。コード譜が見つからない場合は判定できません。「一致なし」は入力されたコード列の範囲内での結果です。</p>
+</section>
+<footer>丸サ SEARCH · 試作版 / 入力内容はこの端末内で判定します。</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const notes={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function parseChord(raw){
+ let s=raw.trim().replaceAll("♭","b").replaceAll("♯","#").replace(/[()[\]]/g,"");
+ const m=s.match(/^([A-G])([#b]?)(.*)$/i); if(!m)return null;
+ let root=notes[m[1].toUpperCase()]+(m[2]==="#"?1:m[2]==="b"?-1:0);root=(root+12)%12;
+ let q=m[3].toLowerCase().replace(/△/g,"maj");
+ let quality;
+ if(/^maj7$|^ma7$|^m7\+$/i.test(q))quality="maj7";
+ else if(/^7$|^9$|^13$|^7b9$|^7#9$/.test(q))quality="7";
+ else if(/^m7$|^min7$|^−7$|^-7$/.test(q))quality="m7";
+ else if(q==="")quality="major";
+ else return null;
+ return {root,quality,raw};
+}
+function tokenize(s){return s.split(/[\s,、|/→>＋+]+/).filter(Boolean).map(parseChord)}
+function judge(){
+ const raw=$("chords").value.trim(), tokens=tokenize(raw), out=$("result");
+ if(!raw){out.innerHTML='<div class="result"><p class="status amber">コードを入力してください</p></div>';return}
+ const pattern=[0,11,4,9,2], quals=["maj7","7","m7","m7","7"];
+ // Correct degrees relative to IV: IV -> III (down semitone) -> VI (+4) -> II (+9) -> V (+2)
+ let hits=[];
+ for(let i=0;i<=tokens.length-5;i++){
+  const g=tokens.slice(i,i+5);
+  if(g.every(Boolean)&&g.every((x,j)=>x.quality===quals[j]&&(x.root-g[0].root+12)%12===pattern[j]))hits.push(i);
+ }
+ const invalid=tokens.filter(x=>!x).length;
+ if(hits.length){
+  out.innerHTML=`<div class="result"><p class="status green">✓ 丸サ進行を検出</p><p>${hits.length}箇所で5コード連続の一致がありました。</p>${hits.map(i=>`<div class="pills">${tokens.slice(i,i+5).map(x=>`<span class="pill">${x.raw}</span>`).join("")}</div>`).join("")}</div>`;
+ }else if(tokens.length<5||invalid){
+  out.innerHTML=`<div class="result"><p class="status amber">判定不能</p><p class="small">${tokens.length<5?"5つ以上のコードを入力してください。":`読み取れないコードが${invalid}個あります。maj7・m7・7などの表記を確認してください。`}</p></div>`;
+ }else{
+  out.innerHTML='<div class="result"><p class="status">一致は見つかりませんでした</p><p class="small">入力されたコード列には、基本形の5コード連続はありません。曲全体の不在を証明するものではありません。</p></div>';
+ }
+}
+$("search").onclick=()=>{
+ const song=$("song").value.trim(),artist=$("artist").value.trim();if(!song){$("song").focus();return}
+ const q=encodeURIComponent(`${song} ${artist} コード進行 コード譜`);
+ const urls=[
+  ["Google検索",`https://www.google.com/search?q=${q}`],
+  ["ChordWiki",`https://www.google.com/search?q=${encodeURIComponent(`site:chordwiki.jpn.org "${song}" ${artist}`)}`],
+  ["U-FRET",`https://www.google.com/search?q=${encodeURIComponent(`site:u-fret.jp "${song}" ${artist} コード`)}`],
+  ["Chordify",`https://www.google.com/search?q=${encodeURIComponent(`site:chordify.net "${song}" ${artist}`)}`]
+ ];
+ $("searchlinks").innerHTML=urls.map(([t,u])=>`<a class="btn secondary" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="${u}">${t} ↗</a>`).join("");
+};
+$("sample").onclick=()=>$("chords").value="Bbmaj7 A7 Dm7 Gm7 C7";
+$("judge").onclick=judge;
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script></body></html>
